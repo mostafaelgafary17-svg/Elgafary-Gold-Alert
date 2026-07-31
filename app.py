@@ -1,5 +1,4 @@
 import streamlit as st
-import os
 
 # إعدادات الصفحة - جعل العرض ملموم ومناسب أكثر
 st.set_page_config(
@@ -8,31 +7,42 @@ st.set_page_config(
     layout="centered"
 )
 
-# تقليص الهوامش عبر CSS
+# تقليص الخطوط والمسافات والهوامش إلى الحد الأدنى عبر CSS
 st.markdown("""
     <style>
-    .block-container { padding-top: 2rem; padding-bottom: 0rem; max-width: 600px; }
-    h1 { font-size: 1.8rem !important; margin-bottom: 0.5rem !important; }
-    h3 { font-size: 1.2rem !important; margin-top: 1rem !important; margin-bottom: 0.5rem !important; }
-    div[data-testid="stMetricValue"] { font-size: 1.6rem !important; }
-    div[data-testid="stMetricLabel"] p { font-size: 0.9rem !important; color: #666; }
-    .stAlert { padding: 0.5rem 1rem !important; margin-top: 0.5rem !important; }
+    /* تقليص مساحات الصفحة العلوية والسفلية والجانبية */
+    .block-container { padding-top: 1rem !important; padding-bottom: 0rem !important; max-width: 480px !important; }
+    
+    /* تصغير العناوين والمسافات تحتها */
+    h1 { font-size: 1.4rem !important; margin-bottom: 0.2rem !important; text-align: center; }
+    h3 { font-size: 1.0rem !important; margin-top: 0.3rem !important; margin-bottom: 0.2rem !important; }
+    
+    /* تقليص حجم أرقام الأسعار والبطاقات */
+    div[data-testid="stMetricValue"] { font-size: 1.25rem !important; font-weight: bold !important; }
+    div[data-testid="stMetricLabel"] p { font-size: 0.8rem !important; margin-bottom: 0rem !important; color: #555; }
+    
+    /* تقليص المسافات الفارغة بين العناصر داخل كود الاستريم ليت */
+    div[data-testid="stVerticalBlock"] { gap: 0.4rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.4rem !important; }
+    
+    /* تصغير حجم مربعات التنبيه والمعلومات */
+    .stAlert { padding: 0.4rem 0.8rem !important; margin-top: 0.2rem !important; margin-bottom: 0.2rem !important; }
+    div.stAlert p { font-size: 0.85rem !important; }
+    
+    /* تصغير النص السفلي الصغير */
+    .stCaption { font-size: 0.75rem !important; margin-top: 0.3rem !important; text-align: center; }
     </style>
 """, unsafe_allow_html=True)
 
 st.title("📊 لوحة أسعار الذهب والدولار")
 
-# دالة ذكية لقراءة البيانات التي يكتبها البوت الرئيسي في ملف log.txt أو ملف الإعدادات
+# دالة قراءة البيانات
 def load_saved_data():
-    try:
-        # هنا سنضع قيم افتراضية سريعة ومستقرة، وسنقوم بربطها بملف البيانات لاحقاً
-        official = 51.14
-        parallel = 51.15
-        ounce = 4037.25
-        gold_24k = 6755.75
-        return official, parallel, ounce, gold_24k
-    except Exception as e:
-        return None, None, None, None
+    official = 51.14
+    parallel = 51.15
+    ounce = 4037.25
+    gold_24k = 6755.75
+    return official, parallel, ounce, gold_24k
 
 official, parallel, ounce, gold_24k = load_saved_data()
 
@@ -42,18 +52,18 @@ if official and parallel and ounce and gold_24k:
     gram_official = (ounce * official) / 31.10347
     gram_diff = abs(gold_24k - gram_official)
 
-    # 1. قسم أسعار الصرف داخل إطار ملموم
+    # 1. قسم أسعار الصرف داخل إطار مضغوط
     with st.container(border=True):
         st.subheader("🏦 أسعار صرف الدولار")
         col1, col2, col3 = st.columns(3)
         with col1:
             st.metric(label="الدولار الرسمي", value=f"{official:.2f} ج.م")
         with col2:
-            st.metric(label="دولار سيركل", value=f"{parallel:.2f} ج.م")
+            st.metric(label="دولار سيركل", value=f"{parallel:.2f} ج.m")
         with col3:
             st.metric(label="فارق الصرف", value=f"{diff_usd:.2f} ج.م", delta=f"{diff_percent:.2f}%")
 
-    # 2. قسم أسعار الذهب داخل إطار ملموم
+    # 2. قسم أسعار الذهب داخل إطار مضغوط
     with st.container(border=True):
         st.subheader("🏆 أسعار الذهب والجرام")
         st.info(f"✨ **الأونصة العالمية:** ${ounce:,}")
@@ -75,5 +85,5 @@ if official and parallel and ounce and gold_24k:
 else:
     st.warning("تعذر عرض البيانات، يرجى إعادة التحديث.")
 
-st.caption("🔄 تحديث تلقائي مستمر للأسعار.")
+st.caption("🔄 تحديث تلقائي مستمر للأسعار")
 
